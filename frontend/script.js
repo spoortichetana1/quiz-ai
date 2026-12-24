@@ -128,12 +128,14 @@ function setStatus(ok, mock) {
   if (!statusPill) return;
 
   if (!ok) {
-    statusPill.textContent = "Backend: offline";
+    statusPill.dataset.state = "offline";
+    statusPill.textContent = "Offline";
     statusHint.textContent = "Start the backend to generate quizzes.";
     return;
   }
 
-  statusPill.textContent = `Backend: online (${mock ? "mock" : "AI"})`;
+  statusPill.dataset.state = "ready";
+  statusPill.textContent = mock ? "Demo mode" : "AI connected";
   statusHint.textContent = mock
     ? "Backend is running in mock mode."
     : "Backend is connected and ready.";
@@ -145,7 +147,8 @@ async function checkBackend() {
     if (!res.ok) throw new Error("Backend unavailable");
     const data = await res.json();
     if (data.ready === false) {
-      statusPill.textContent = "Backend: setup needed";
+      statusPill.dataset.state = "offline";
+      statusPill.textContent = "Setup needed";
       statusHint.textContent = "Configure an API key or enable mock mode.";
     } else setStatus(true, !!data.mock);
   } catch {

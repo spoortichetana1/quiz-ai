@@ -3,206 +3,149 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI Quiz Generator</title>
+  <meta name="theme-color" content="#f6f7fb" />
+  <title>Quiz AI · Practice workspace</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="stylesheet" href="style.css" />
   <script src="script.js" defer></script>
 </head>
 <body>
-  <div class="background-orb background-orb--one"></div>
-  <div class="background-orb background-orb--two"></div>
-
-  <header class="topbar">
-    <div class="brand">
-      <div class="logo">🧠</div>
-      <div>
-        <p class="eyebrow">Quiz studio</p>
-        <h1>AI Quiz Generator</h1>
-        <p class="subtitle">A cleaner, faster way to create quizzes, practice answers, and review results.</p>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none"><path d="M8 8.5h9.5a5 5 0 0 1 5 5v10H13a5 5 0 0 1-5-5v-10Z" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="m17 18 8 8M12 13h6M12 17h3" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+        </span>
+        <span class="brand-name">Quiz AI</span>
+        <span class="brand-divider" aria-hidden="true"></span>
+        <span class="brand-caption">Practice workspace</span>
       </div>
-    </div>
-
-    <div class="statusPanel">
-      <span class="pill" id="statusPill" role="status">Backend: checking…</span>
-      <p class="statusHint" id="statusHint">Checking backend connection…</p>
+      <div class="connection">
+        <span class="pill" id="statusPill" role="status">Checking connection</span>
+        <span class="sr-only" id="statusHint">Checking backend connection.</span>
+      </div>
     </div>
   </header>
 
   <main class="page">
-    <section class="hero panel panel--hero">
-      <div class="hero-copy">
-        <p class="eyebrow">Generate in seconds</p>
-        <h2>Turn any topic into a polished quiz experience.</h2>
-        <p class="hero-text">Pick a subject, choose the difficulty, and generate a quiz with one click. The interface stays focused so the quiz itself feels effortless to use.</p>
-      </div>
-
-      <div class="hero-stats">
-        <article class="stat-card">
-          <strong>1 click</strong>
-          <span>from topic to quiz</span>
-        </article>
-        <article class="stat-card">
-          <strong>Clean UI</strong>
-          <span>focuses on answering</span>
-        </article>
-        <article class="stat-card">
-          <strong>Mobile ready</strong>
-          <span>works well on small screens</span>
-        </article>
-      </div>
+    <section class="intro">
+      <div class="eyebrow"><span class="eyebrow-line"></span> QUIZ WORKSPACE</div>
+      <h1>Create a practice quiz</h1>
+      <p>Turn any topic into a focused set of questions, then track your progress as you practice.</p>
     </section>
 
-    <section class="workspace">
-      <section class="panel card" id="viewSetup">
-        <div class="panel-header">
-          <div>
-            <p class="eyebrow">Create quiz</p>
-            <h3>Set up your quiz</h3>
+    <div class="workspace">
+      <section class="panel setup-panel" id="viewSetup">
+        <div class="section-heading">
+          <div class="section-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M5 7h14M5 12h14M5 17h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="9" cy="7" r="2.5" fill="currentColor"/><circle cx="15" cy="12" r="2.5" fill="currentColor"/><circle cx="10" cy="17" r="2.5" fill="currentColor"/></svg>
           </div>
-          <p class="panel-copy">Define the topic with a specific subject and scope, like “Photosynthesis in plants” or “World War II major events,” for sharper results.</p>
+          <div><h2>Quiz settings</h2><p>Choose what you want to practice.</p></div>
         </div>
-
-        <div class="presetRow" role="group" aria-label="Topic presets">
-          <button class="chip" type="button" data-topic="Space and astronomy">Space</button>
-          <button class="chip" type="button" data-topic="World geography">Geography</button>
-          <button class="chip" type="button" data-topic="Biology basics">Biology</button>
-          <button class="chip" type="button" data-topic="World history">History</button>
-        </div>
-        <div class="grid">
-          <label class="field">
+        <div class="form-content">
+          <label class="field topic-field">
             <span>Topic</span>
-            <input id="topicInput" type="text" placeholder="e.g., Photosynthesis in plants" maxlength="80" />
-            <small>Use a clear subject plus a narrow scope for the best quiz quality.</small>
+            <input id="topicInput" type="text" placeholder="e.g. Photosynthesis in plants" maxlength="80" />
           </label>
-
-          <label class="field">
-            <span>Difficulty</span>
-            <select id="difficultySelect">
-              <option value="easy">Easy</option>
-              <option value="medium" selected>Medium</option>
-              <option value="hard">Hard</option>
-            </select>
-            <small>Pick a level that matches the learner’s pace.</small>
-          </label>
-
-          <label class="field">
-            <span>Question count</span>
-            <select id="countSelect">
-              <option value="5">5</option>
-              <option value="10" selected>10</option>
-              <option value="15">15</option>
-            </select>
-            <small>Use a smaller set for quick practice or a larger set for deeper study.</small>
-          </label>
-          <label class="field">
-            <span>Timer</span>
-            <select id="timerSelect">
-              <option value="0">Untimed</option>
-              <option value="30">30 seconds per question</option>
-              <option value="60">60 seconds per question</option>
-            </select>
-            <small>The timer covers the whole quiz.</small>
-          </label>
+          <div class="presetRow" role="group" aria-label="Suggested topics">
+            <span class="preset-label">Quick picks</span>
+            <button class="chip" type="button" data-topic="Space and astronomy">Space</button>
+            <button class="chip" type="button" data-topic="World geography">Geography</button>
+            <button class="chip" type="button" data-topic="Biology basics">Biology</button>
+            <button class="chip" type="button" data-topic="World history">History</button>
+          </div>
+          <div class="grid">
+            <label class="field">
+              <span>Difficulty</span>
+              <select id="difficultySelect">
+                <option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option>
+              </select>
+              <small>Adjust the challenge level.</small>
+            </label>
+            <label class="field">
+              <span>Questions</span>
+              <select id="countSelect">
+                <option value="5">5 questions</option><option value="10" selected>10 questions</option><option value="15">15 questions</option>
+              </select>
+              <small>Choose the length of your quiz.</small>
+            </label>
+            <label class="field">
+              <span>Time limit</span>
+              <select id="timerSelect">
+                <option value="0">Untimed</option><option value="30">30 seconds per question</option><option value="60">60 seconds per question</option>
+              </select>
+              <small>Applies to the whole quiz.</small>
+            </label>
+          </div>
         </div>
-
-        <div class="row action-row">
-          <button class="btn primary" id="btnGenerate">Generate Quiz with AI</button>
-          <button class="btn secondary" id="btnLoadMock">Load Demo Quiz</button>
+        <div class="action-row">
+          <button class="btn primary" id="btnGenerate">Generate quiz <span aria-hidden="true">→</span></button>
+          <button class="btn secondary" id="btnLoadMock">Try demo quiz</button>
         </div>
       </section>
 
-      <aside class="panel card sidebar">
-        <h3>Helpful tips</h3>
-        <ul class="tip-list">
-          <li>Define the topic as a subject plus scope, not just a single word.</li>
-          <li>Medium difficulty gives the most balanced experience.</li>
-          <li>Start with the demo quiz if you want to test the UI first.</li>
-        </ul>
-        <div class="sidebar-note">
-          The interface is optimized for quick answers, clean feedback, and easy retries.
-        </div>
-        <section aria-label="Recent scores">
-          <h3>Recent scores</h3>
-          <ul id="historyList" class="tip-list"><li>No scores yet.</li></ul>
+      <aside class="sidebar">
+        <section class="panel side-panel">
+          <div class="side-heading">
+            <span class="side-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.7"/></svg></span>
+            <h2>Practice tips</h2>
+          </div>
+          <p>For more focused questions, choose a specific topic and scope.</p>
+          <div class="tip-example"><span>For example</span><strong>“Causes of the French Revolution”</strong></div>
+        </section>
+        <section class="panel side-panel">
+          <div class="side-heading">
+            <span class="side-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 19h16M7 15v-4m5 4V6m5 9V9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+            <h2>Recent scores</h2>
+          </div>
+          <ul id="historyList" class="history-list"><li>No scores yet.</li></ul>
         </section>
       </aside>
-    </section>
+    </div>
 
-    <section class="panel card hidden loading-view" id="viewLoading">
+    <section class="panel flow-panel hidden" id="viewLoading">
       <div class="loading-panel">
-        <div>
-          <p class="eyebrow">AI at work</p>
-          <h3 id="loadingTitle">Generating your quiz…</h3>
-          <p class="muted" id="loadingHint">This will appear only after you click Generate Quiz with AI.</p>
-        </div>
+        <div><div class="eyebrow">GENERATING</div><h2 id="loadingTitle">Creating your quiz…</h2><p class="muted" id="loadingHint">Preparing your questions.</p></div>
         <div class="loader" aria-hidden="true"></div>
       </div>
-      <button class="btn tertiary" id="btnCancelLoading">Cancel</button>
+      <button class="btn secondary" id="btnCancelLoading">Cancel</button>
     </section>
 
-    <section class="panel card hidden" id="viewQuiz">
+    <section class="panel flow-panel hidden" id="viewQuiz">
       <div class="quizHeader">
-        <div>
-          <p class="eyebrow">Quiz in progress</p>
-          <h3 id="quizTitle">Quiz</h3>
-          <p class="muted" id="quizMeta"></p>
-        </div>
-        <div class="progressWrap">
-          <span class="progress" id="progressText">0 / 0</span>
-        </div>
+        <div><div class="eyebrow">QUIZ IN PROGRESS</div><h2 id="quizTitle">Quiz</h2><p class="muted" id="quizMeta"></p></div>
+        <span class="progress" id="progressText">0 / 0</span>
       </div>
-
       <p id="timerDisplay" class="muted hidden" role="timer"></p>
-      <div class="progress-track" aria-hidden="true">
-        <span id="quizProgressBar"></span>
-      </div>
-
+      <div class="progress-track" aria-hidden="true"><span id="quizProgressBar"></span></div>
       <div id="questionArea" class="questionArea" role="group" aria-label="Question answers"></div>
-
-      <div class="row button-row">
-        <button class="btn" id="btnPrev">← Previous</button>
+      <div class="button-row">
+        <button class="btn secondary" id="btnPrev">← Previous</button>
         <button class="btn primary" id="btnNext">Next →</button>
       </div>
-
-      <div class="row button-row">
-        <button class="btn danger" id="btnRestart">Restart</button>
+      <div class="button-row final-actions">
+        <button class="btn subtle" id="btnRestart">Restart quiz</button>
         <button class="btn primary" id="btnSubmit">Submit Quiz</button>
       </div>
     </section>
 
-    <section class="panel card hidden" id="viewResults">
-      <div class="resultHeader">
-        <div>
-          <p class="eyebrow">Results</p>
-          <h3>Quiz complete</h3>
-          <p class="muted">See how you performed and try again whenever you like.</p>
-        </div>
-      </div>
-
+    <section class="panel flow-panel hidden" id="viewResults">
+      <div class="eyebrow">QUIZ RESULTS</div>
+      <h2>Practice complete</h2>
       <div class="scoreBox">
-        <div>
-          <div class="score" id="scoreText">0 / 0</div>
-          <p class="muted" id="scoreMessage">—</p>
-            <p class="muted" id="pointsText"></p>
-        </div>
+        <div class="score" id="scoreText">0 / 0</div>
+        <div><p class="muted" id="scoreMessage">—</p><p class="points" id="pointsText"></p></div>
       </div>
-
-      <div class="row button-row wrap">
-        <button class="btn" id="btnReview">Review Answers</button>
-        <button class="btn hidden" id="btnPractice">Practice Missed Questions</button>
-        <button class="btn" id="btnTryAgain">Try Same Quiz Again</button>
-        <button class="btn primary" id="btnNewQuiz">Create New Quiz</button>
+      <div class="button-row wrap">
+        <button class="btn primary" id="btnNewQuiz">Create new quiz</button>
+        <button class="btn secondary" id="btnReview">Review answers</button>
+        <button class="btn secondary hidden" id="btnPractice">Practice missed questions</button>
+        <button class="btn secondary" id="btnTryAgain">Try same quiz again</button>
       </div>
-
       <div id="reviewArea" class="reviewArea hidden"></div>
     </section>
-
     <div class="errorBar hidden" id="errorBar" role="alert"></div>
   </main>
-
-  <footer class="footer">
-    <p>Use the demo quiz or generate a new one from the topic builder above.</p>
-  </footer>
+  <footer class="site-footer">Quiz AI <span aria-hidden="true">·</span> Practice workspace</footer>
 </body>
 </html>
-
