@@ -1,4 +1,6 @@
-const BACKEND_BASE_URL = "http://127.0.0.1:8000";
+const requestedPort = new URLSearchParams(location.search).get("backendPort");
+const backendPort = /^\d{1,5}$/.test(requestedPort || "") && Number(requestedPort) > 0 && Number(requestedPort) <= 65535 ? requestedPort : "8000";
+const BACKEND_BASE_URL = `http://${location.hostname || "127.0.0.1"}:${backendPort}`;
 
 const viewSetup = document.getElementById("viewSetup");
 const viewLoading = document.getElementById("viewLoading");
@@ -42,8 +44,69 @@ let currentIndex = 0;
 let userAnswers = [];
 let abortController = null;
 let lastQuizPayload = null;
+let timerId = null;
+let deadline = 0;
+const timerSelect = document.getElementById("timerSelect");
+const timerDisplay = document.getElementById("timerDisplay");
+const btnPractice = document.getElementById("btnPractice");
+const pointsText = document.getElementById("pointsText");
+
+function stopTimer() {
+  clearInterval(timerId);
+  timerId = null;
+  timerDisplay.classList.add("hidden");
+}
+
+function startTimer() {
+  stopTimer();
+  const seconds = Number(timerSelect.value) * quiz.questions.length;
+  if (!seconds) return;
+  deadline = Date.now() + seconds * 1000;
+  timerDisplay.classList.remove("hidden");
+  const tick = () => {
+    const remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+    timerDisplay.textContent = `Time remaining: ${Math.floor(remaining / 60)}:${String(remaining % 60).padStart(2, "0")}`;
+    if (!remaining) showResults();
+  };
+  tick();
+  timerId = setInterval(tick, 250);
+}
+
+function readHistory() {
+  try {
+    const entries = JSON.parse(localStorage.getItem("quiz-ai-history") || "[]");
+    return Array.isArray(entries) ? entries : [];
+  } catch { return []; }
+}
+
+function renderHistory() {
+  const list = document.getElementById("historyList");
+  list.replaceChildren();
+  const entries = readHistory().slice(0, 5);
+  if (!entries.length) {
+    const item = document.createElement("li");
+    item.textContent = "No scores yet.";
+    list.append(item);
+  }
+  for (const entry of entries) {
+    const item = document.createElement("li");
+    item.textContent = `${entry.topic}: ${entry.score}/${entry.total}`;
+    list.append(item);
+  }
+}
+
+function recordScore(score, total) {
+  try {
+    localStorage.setItem("quiz-ai-history", JSON.stringify([
+      { topic: quiz.topic, score, total, date: new Date().toISOString() },
+      ...readHistory()
+    ].slice(0, 20)));
+  } catch { /* Storage may be unavailable. */ }
+  renderHistory();
+}
 
 function showView(which) {
+  document.body.classList.toggle("focused-view", which !== viewSetup);
   [viewSetup, viewLoading, viewQuiz, viewResults].forEach((view) => view.classList.add("hidden"));
   which.classList.remove("hidden");
 }
@@ -79,8 +142,12 @@ function setStatus(ok, mock) {
 async function checkBackend() {
   try {
     const res = await fetch(`${BACKEND_BASE_URL}/health`, { method: "GET" });
+    if (!res.ok) throw new Error("Backend unavailable");
     const data = await res.json();
-    setStatus(true, !!data.mock);
+    if (data.ready === false) {
+      statusPill.textContent = "Backend: setup needed";
+      statusHint.textContent = "Configure an API key or enable mock mode.";
+    } else setStatus(true, !!data.mock);
   } catch {
     setStatus(false, true);
   }
@@ -105,7 +172,7 @@ function renderQuestion() {
   const selected = userAnswers[currentIndex];
 
   questionArea.innerHTML = `
-    <div class="qText">${escapeHtml(q.question)}</div>
+    <div class="qText" id="currentQuestion" tabindex="-1">${escapeHtml(q.question)}</div>
     ${q.options.map((option, index) => `
       <label class="option">
         <input type="radio" name="question-option" value="${index}" ${selected === index ? "checked" : ""} />
@@ -114,6 +181,7 @@ function renderQuestion() {
     `).join("")}
   `;
 
+  questionArea.setAttribute("aria-labelledby", "currentQuestion");
   questionArea.querySelectorAll("input[type='radio']").forEach((radio) => {
     radio.addEventListener("change", (event) => {
       userAnswers[currentIndex] = Number(event.target.value);
@@ -122,6 +190,7 @@ function renderQuestion() {
   });
 
   updateProgress();
+  document.getElementById("currentQuestion").focus();
 }
 
 function startQuiz(quizPayload) {
@@ -137,6 +206,7 @@ function startQuiz(quizPayload) {
 
   showView(viewQuiz);
   renderQuestion();
+  startTimer();
 }
 
 function calculateScore() {
@@ -172,6 +242,7 @@ function buildReviewCards() {
 }
 
 function showResults() {
+  stopTimer();
   const total = quiz.questions.length;
   const score = calculateScore();
   const pct = total === 0 ? 0 : Math.round((score / total) * 100);
@@ -184,6 +255,17 @@ function showResults() {
   else if (pct >= 60) message = "Good progress. A second run will help.";
 
   scoreMessage.textContent = `${message} (${pct}%)`;
+  let streak = 0, best = 0, points = 0;
+  quiz.questions.forEach((question, index) => {
+    if (userAnswers[index] === question.answer_index) {
+      streak++;
+      best = Math.max(best, streak);
+      points += 100 + 25 * (streak - 1);
+    } else streak = 0;
+  });
+  pointsText.textContent = `${points} points · Best streak: ${best}`;
+  btnPractice.classList.toggle("hidden", score === total);
+  recordScore(score, total);
   buildReviewCards();
   reviewArea.classList.add("hidden");
   btnReview.textContent = "Review Answers";
@@ -220,7 +302,7 @@ function loadDemoQuiz() {
         explanation: "Saturn is the most famous ringed planet in our solar system."
       },
       {
-        question: "What do we call a rock that burns in Earth's atmosphere?",
+        question: "What is the visible streak from a space rock entering Earth's atmosphere?",
         options: ["Comet", "Meteor", "Planet", "Asteroid belt"],
         answer_index: 1,
         explanation: "A meteor is the visible streak caused when a space rock burns up in the atmosphere."
@@ -309,9 +391,11 @@ btnRestart.addEventListener("click", () => {
   currentIndex = 0;
   userAnswers = new Array(quiz.questions.length).fill(null);
   renderQuestion();
+  startTimer();
 });
 
 btnNewQuiz.addEventListener("click", () => {
+  stopTimer();
   quiz = null;
   lastQuizPayload = null;
   currentIndex = 0;
@@ -319,6 +403,12 @@ btnNewQuiz.addEventListener("click", () => {
   reviewArea.classList.add("hidden");
   btnReview.textContent = "Review Answers";
   showView(viewSetup);
+});
+
+btnPractice.addEventListener("click", () => {
+  if (!quiz) return;
+  const missed = quiz.questions.filter((q, i) => userAnswers[i] !== q.answer_index);
+  if (missed.length) startQuiz({ ...quiz, questions: missed });
 });
 
 btnReview.addEventListener("click", () => {
@@ -334,5 +424,13 @@ btnTryAgain.addEventListener("click", () => {
   startQuiz(lastQuizPayload);
 });
 
+document.querySelectorAll("[data-topic]").forEach(button => {
+  button.addEventListener("click", () => {
+    topicInput.value = button.dataset.topic;
+    topicInput.focus();
+  });
+});
+renderHistory();
 checkBackend();
 setInterval(checkBackend, 8000);
+

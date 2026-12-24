@@ -375,3 +375,18 @@ button{ border: none; }
   .scoreBox{ flex-direction:column; align-items:flex-start; }
   .card{ padding: 20px; }
 }
+
+
+.focused-view .hero,
+.focused-view .workspace { display: none; }
+.focused-view .page { max-width: 920px; }
+.presetRow { margin-top: 12px; }
+.chip:focus-visible, .btn:focus-visible, .option input:focus-visible,
+.field input:focus-visible, .field select:focus-visible {
+  outline: 3px solid #60a5fa;
+  outline-offset: 3px;
+}
+.option:focus-within { border-color: #2563eb; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

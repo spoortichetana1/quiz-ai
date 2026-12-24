@@ -23,7 +23,7 @@
     </div>
 
     <div class="statusPanel">
-      <span class="pill" id="statusPill">Backend: checking…</span>
+      <span class="pill" id="statusPill" role="status">Backend: checking…</span>
       <p class="statusHint" id="statusHint">Checking backend connection…</p>
     </div>
   </header>
@@ -62,6 +62,12 @@
           <p class="panel-copy">Define the topic with a specific subject and scope, like “Photosynthesis in plants” or “World War II major events,” for sharper results.</p>
         </div>
 
+        <div class="presetRow" role="group" aria-label="Topic presets">
+          <button class="chip" type="button" data-topic="Space and astronomy">Space</button>
+          <button class="chip" type="button" data-topic="World geography">Geography</button>
+          <button class="chip" type="button" data-topic="Biology basics">Biology</button>
+          <button class="chip" type="button" data-topic="World history">History</button>
+        </div>
         <div class="grid">
           <label class="field">
             <span>Topic</span>
@@ -88,6 +94,15 @@
             </select>
             <small>Use a smaller set for quick practice or a larger set for deeper study.</small>
           </label>
+          <label class="field">
+            <span>Timer</span>
+            <select id="timerSelect">
+              <option value="0">Untimed</option>
+              <option value="30">30 seconds per question</option>
+              <option value="60">60 seconds per question</option>
+            </select>
+            <small>The timer covers the whole quiz.</small>
+          </label>
         </div>
 
         <div class="row action-row">
@@ -106,6 +121,10 @@
         <div class="sidebar-note">
           The interface is optimized for quick answers, clean feedback, and easy retries.
         </div>
+        <section aria-label="Recent scores">
+          <h3>Recent scores</h3>
+          <ul id="historyList" class="tip-list"><li>No scores yet.</li></ul>
+        </section>
       </aside>
     </section>
 
@@ -133,11 +152,12 @@
         </div>
       </div>
 
+      <p id="timerDisplay" class="muted hidden" role="timer"></p>
       <div class="progress-track" aria-hidden="true">
         <span id="quizProgressBar"></span>
       </div>
 
-      <div id="questionArea" class="questionArea"></div>
+      <div id="questionArea" class="questionArea" role="group" aria-label="Question answers"></div>
 
       <div class="row button-row">
         <button class="btn" id="btnPrev">← Previous</button>
@@ -163,11 +183,13 @@
         <div>
           <div class="score" id="scoreText">0 / 0</div>
           <p class="muted" id="scoreMessage">—</p>
+            <p class="muted" id="pointsText"></p>
         </div>
       </div>
 
       <div class="row button-row wrap">
         <button class="btn" id="btnReview">Review Answers</button>
+        <button class="btn hidden" id="btnPractice">Practice Missed Questions</button>
         <button class="btn" id="btnTryAgain">Try Same Quiz Again</button>
         <button class="btn primary" id="btnNewQuiz">Create New Quiz</button>
       </div>
@@ -175,7 +197,7 @@
       <div id="reviewArea" class="reviewArea hidden"></div>
     </section>
 
-    <div class="errorBar hidden" id="errorBar"></div>
+    <div class="errorBar hidden" id="errorBar" role="alert"></div>
   </main>
 
   <footer class="footer">
@@ -183,3 +205,4 @@
   </footer>
 </body>
 </html>
+

@@ -1,42 +1,25 @@
 name: CI
-
 on:
   push:
     branches: ["main", "master"]
   pull_request:
-
 jobs:
-  build-and-check:
+  test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-
-      - name: Display repo root
-        run: |
-          echo "Listing repo root"
-          ls -la
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v6
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: '18'
-
-      - name: Install and test frontend (if present)
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Install backend dependencies
+        working-directory: backend
+        run: npm ci
+      - name: Run backend tests
+        working-directory: backend
+        run: npm test
+      - name: Check frontend and launcher syntax
         run: |
-          if [ -f frontend/package.json ]; then
-            cd frontend
-            npm ci
-            npm test || true
-          else
-            echo "No frontend/package.json"
-          fi
-
-      - name: Install and test backend (if present)
-        run: |
-          if [ -f backend/package.json ]; then
-            cd backend
-            npm ci
-            npm test || true
-          else
-            echo "No backend/package.json"
-          fi
+          node --check frontend/script.js
+          bash -n start.sh

@@ -1,77 +1,50 @@
 # Quiz AI
 
-A lightweight AI quiz generator with a polished browser UI and a small Express backend.
-
-## What it does
-
-- Generate multiple-choice quizzes from any topic
-- Choose difficulty and question count
-- Review answers and retry the same quiz
-- Run in mock mode when no OpenAI key is configured
-
-## Project structure
-
-- `frontend/` — static quiz UI
-- `backend/` — Express API for quiz generation
-- `start.sh` — kills existing port holders and starts both apps together
+A browser-based multiple-choice quiz game with an Express backend. Generate quizzes by topic with AI, or play a built-in demo and a general knowledge bank in mock mode.
 
 ## Requirements
 
-- Node.js 18+
-- Python 3 (used by the frontend static server in `start.sh`)
+- Node.js 18 or newer
+- Python 3 for the local frontend server
 
-## Setup
+## Run locally
 
-### 1) Backend environment
+Install the backend dependencies:
 
-Create `backend/.env` with one of these options:
-
-```env
-OPENAI_API_KEY=your_key_here
-OPENAI_MODEL=gpt-4o
-QUIZ_USE_MOCK=false
-PORT=8000
+```bash
+cd backend
+npm ci
+cp .env.example .env
 ```
 
-Or run in mock mode:
+Edit `backend/.env` to enable mock mode with `QUIZ_USE_MOCK=true`, or set `OPENAI_API_KEY` and `QUIZ_USE_MOCK=false` for AI generation. The model can be set with `OPENAI_MODEL`. Mock mode uses general knowledge questions regardless of the requested topic.
 
-```env
-QUIZ_USE_MOCK=true
-PORT=8000
-```
-
-### 2) Start everything
-
-From the repo root:
+From the repository root, run:
 
 ```bash
 ./start.sh
 ```
 
-The script will:
+Open the frontend URL printed by the launcher. Set `FRONTEND_PORT` and `BACKEND_PORT` to use different ports. The launcher prints the corresponding URL and stops its own services on exit.
 
-- stop anything already using ports `5500` and `8000`
-- start the backend on `http://127.0.0.1:8000`
-- start the frontend on `http://127.0.0.1:5500`
+## Play
 
-## Manual start
+Choose a topic, difficulty and question count. An optional timer gives the whole quiz 30 or 60 seconds per question. Results show points and the best consecutive-correct streak. Review answers or practice missed questions. Recent scores are stored in the browser when local storage is available.
 
-### Backend
+The demo quiz works without a running backend. AI generation requires a configured backend.
+
+## Tests
 
 ```bash
 cd backend
-npm start
+npm test
 ```
 
-### Frontend
+CI runs the backend tests and checks the frontend and launcher syntax. Tests use mock mode and do not call the AI service.
 
-```bash
-cd frontend
-python3 -m http.server 5500 --bind 127.0.0.1
-```
+## Project layout
 
-## Notes
-
-- The quiz UI is designed to feel clean, responsive, and focused.
-- If the backend is unavailable, the demo quiz still works.
-- The frontend talks to the backend at `http://127.0.0.1:8000`.
+- `backend/server.js` — Express API and quiz generation
+- `backend/tests/` — automated API and quiz tests
+- `frontend/` — browser interface
+- `start.sh` — local launcher
